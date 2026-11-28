@@ -21,7 +21,7 @@ Undersøg projektets eksisterende kode, struktur og afhængigheder, før du fore
 - Push til `mobil` påvirker derfor det offentlige spil på keha.dk.
 - Test ændringer før commit og push.
 - Brug beskrivende commit-beskeder.
-- Testede ændringer må committes og pushes direkte til `mobil`.
+- Testede ændringer committes og pushes til `mobil` samtidig, altid i ét trin sammen med udgivelsen. Der laves ikke commit uden udgivelse.
 - Push ikke automatisk, hvis brugeren kun har bedt om analyse, forslag eller forklaring.
 
 ## Kodekvalitet
