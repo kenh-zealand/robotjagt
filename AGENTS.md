@@ -21,7 +21,7 @@ Undersøg projektets eksisterende kode, struktur og afhængigheder, før du fore
 - Push til `mobil` påvirker derfor det offentlige spil på keha.dk.
 - Test ændringer før commit og push.
 - Brug beskrivende commit-beskeder.
-- Commit og push til `mobil` sker kun, når brugeren udtrykkeligt beder om at udgive, fx med ordet "udgiv". At bede om at implementere en ændring er ikke det samme som at udgive den.
+- Testede ændringer må committes og pushes direkte til `mobil`.
 - Push ikke automatisk, hvis brugeren kun har bedt om analyse, forslag eller forklaring.
 
 ## Kodekvalitet
@@ -47,14 +47,11 @@ Alle assistenter skal følge disse fælles regler.
 - Start den lokale testserver med `python3 -m http.server 8000`, hvis den ikke allerede kører.
 - Brug Codespaces' forhåndsvisning på port 8000 til at teste spillet.
 - Vis ændringer i browseren, før de udgives.
-- Foretag ikke automatisk `git push` efter kodeændringer.
-- Vent på brugerens besked om at udgive, før der pushes til `mobil`.
-- Godkendelse af ændringer er ikke det samme som udgivelse. Ændringerne committes og pushes kun til `mobil`, når brugeren udtrykkeligt beder om at udgive, fx med ordet "udgiv".
+- Når ændringerne er godkendt af brugeren, må de committes og pushes direkte til `mobil`.
 
 ## Arbejdsgang for ændringer
 - Foretag ændringen i Codespaces.
 - Lad brugeren teste resultatet i forhåndsvisningen.
-- Undlad at committe eller pushe ændringen, før brugeren udtrykkeligt beder om at udgive.
 - Hvis brugeren afviser ændringen, fortryd kun de ændringer, der hører til den aktuelle opgave.
 - Bevar alle tidligere godkendte ændringer.
 - Udgiv aldrig automatisk en ændring på keha.dk, blot fordi en opgave er afsluttet.
