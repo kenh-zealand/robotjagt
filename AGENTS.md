@@ -21,7 +21,7 @@ Undersøg projektets eksisterende kode, struktur og afhængigheder, før du fore
 - Push til `mobil` påvirker derfor det offentlige spil på keha.dk.
 - Test ændringer før commit og push.
 - Brug beskrivende commit-beskeder.
-- Du må committe og pushe testede ændringer direkte til `mobil`, når brugeren har bedt om at implementere dem.
+- Commit og push til `mobil` sker kun, når brugeren udtrykkeligt beder om at udgive, fx med ordet "udgiv". At bede om at implementere en ændring er ikke det samme som at udgive den.
 - Push ikke automatisk, hvis brugeren kun har bedt om analyse, forslag eller forklaring.
 
 ## Kodekvalitet
@@ -49,7 +49,7 @@ Alle assistenter skal følge disse fælles regler.
 - Vis ændringer i browseren, før de udgives.
 - Foretag ikke automatisk `git push` efter kodeændringer.
 - Vent på brugerens besked om at udgive, før der pushes til `mobil`.
-- Når ændringerne er godkendt af brugeren, må de committes og pushes direkte til `mobil`.
+- Godkendelse af ændringer er ikke det samme som udgivelse. Ændringerne committes og pushes kun til `mobil`, når brugeren udtrykkeligt beder om at udgive, fx med ordet "udgiv".
 
 ## Arbejdsgang for ændringer
 - Foretag ændringen i Codespaces.
