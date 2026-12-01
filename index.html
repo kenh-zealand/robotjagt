@@ -110,6 +110,7 @@
 
 // ---------- Version og ændringslog (nyeste øverst) ----------
 const CHANGELOG = [
+  { v: '1.78', d: '01-12-2026', items: ['Admin kan åbnes fra pausemenuen i multiplayer, også på telefon', 'Ejer-skinnet skyder tre kugler side om side', 'Teksten om admin på game over-skærmen i multiplayer er fjernet'] },
   { v: '1.77', d: '01-12-2026', items: ['Ændringsloggen er rettet, så den ikke længere røber, hvordan et hemmeligt skin låses op'] },
   { v: '1.76', d: '01-12-2026', items: ['🎄 Nyt hemmeligt juleskin – en rød julemandsdragt med julemandshue'] },
   { v: '1.75', d: '28-11-2026', items: ['Test: ny udgivelse for at se om keha.dk viser nyeste version'] },
@@ -981,7 +982,7 @@ function tryShoot(angle) {
     }
     return;
   }
-  const twin = p.skin === 'twin' ? [-7, 7] : [0]; // tvilling: hvert skud bliver til to kugler side om side
+  const twin = p.skin === 'twin' ? [-7, 7] : p.skin === 'owner' ? [-9, 0, 9] : [0]; // tvilling: hvert skud bliver til to kugler side om side · ejer: tre kugler side om side
   for (let k = 0; k < W.pellets; k++) for (const off of twin) {
     const a = angle + (W.pellets > 1 ? (k / (W.pellets - 1) - 0.5) * 2 * W.spread + rand(-0.03, 0.03) : rand(-W.spread, W.spread));
     const c = Math.cos(a), s = Math.sin(a);
@@ -3212,8 +3213,8 @@ function adminControls() {
 const ADM_WORLD = new Set(['killall', 'next', 'gowave', 'boss', 'mini', 'ultra', 'setkills', 'w-drop']); // gælder hele holdet – udføres af værten
 function mpAdminRoute(a) { // multiplayer: true = handlingen er sendt videre og skal ikke udføres her
   const val = id => { const el = document.getElementById(id); return el ? el.value : undefined; };
-  const opt = { n: val('admcount'), v: a === 'setkills' ? val('admkills') : a === 'gowave' ? val('admwave') : undefined, by: mpMyName() };
-  if (MP.role === 'host') MP.adminUsed = true; else mpSend({ t: 'admused' });
+  const opt = { n: val('admcount'), v: a === 'setkills' ? val('admkills') : a === 'gowave' ? val('admwave') : undefined, by: mpMyName(), f: adminFree };
+  if (!adminFree) { if (MP.role === 'host') MP.adminUsed = true; else mpSend({ t: 'admused' }); } // hemmelig kode: runden tæller stadig på highscore
   if (ADM_WORLD.has(a)) { if (MP.role === 'host') return false; mpSend({ t: 'admw', a, ...opt }); adminToast('Sendt til værten'); return true; }
   const tg = MP.admTarget || 'me'; if (tg === 'me') return false;
   if (MP.role === 'host') { if (tg === 'all') mpBroadcast({ t: 'adm', a, ...opt }); else mpSend({ t: 'adm', a, ...opt }, MP.conns.get(tg)); }
@@ -3498,9 +3499,9 @@ function mpHostMsg(id, d) {
   if (d.t === 'ff') { if (d.to === 'host') mpTakeFF(d.dmg); else mpSend({ t: 'ff', dmg: d.dmg }, MP.conns.get(d.to)); return; }
   if (d.t === 'rev') { if (d.to === 'host') mpRevived(MP.names[id]); else mpSend({ t: 'rev', by: MP.names[id] }, MP.conns.get(d.to)); return; }
   if (d.t === 'admused') { MP.adminUsed = true; return; }
-  if (d.t === 'admw') { if (ADM_WORLD.has(d.a)) { MP.adminUsed = true; adminAction(d.a, { remote: true, n: d.n, v: d.v }); popups.push({ x: player.x, y: player.y - 60, text: '⚙ ' + MP.names[id] + ' brugte admin', color: '#ffd84a', t: 0 }); } return; }
+  if (d.t === 'admw') { if (ADM_WORLD.has(d.a)) { if (!d.f) MP.adminUsed = true; adminAction(d.a, { remote: true, n: d.n, v: d.v }); popups.push({ x: player.x, y: player.y - 60, text: '⚙ ' + MP.names[id] + ' brugte admin', color: '#ffd84a', t: 0 }); } return; }
   if (d.t === 'adm') {
-    MP.adminUsed = true; const msg = { t: 'adm', a: d.a, n: d.n, v: d.v, by: MP.names[id] };
+    if (!d.f) MP.adminUsed = true; const msg = { t: 'adm', a: d.a, n: d.n, v: d.v, by: MP.names[id] };
     if (d.to === 'host') mpAdminRemote(d.a, msg);
     else if (d.to === 'all') { mpAdminRemote(d.a, msg); for (const [cid, c] of MP.conns) if (cid !== id) mpSend(msg, c); }
     else mpSend(msg, MP.conns.get(d.to));
@@ -3753,8 +3754,9 @@ function mpPause() { // i multiplayer kører spillet videre – menuen er kun en
   if (MP.menu) { MP.menu = false; MP.admin = false; overlay.classList.add('hidden'); return; }
   MP.menu = true; mouse.down = false; keys.clear();
   mpPanel(`<h1>👥 Multiplayer</h1><p>Bølge ${wave} · ${kills} robotter nedlagt</p><p class="muted">Spillet kører videre for holdet, mens menuen er åben.</p>
-    <div class="menu-btns"><button id="mpres">Fortsæt</button><button class="sec" id="mpquit">Forlad spillet</button></div>`);
+    <div class="menu-btns"><button id="mpres">Fortsæt</button><button class="sec" id="mpadm">🔒 Admin</button><button class="sec" id="mpquit">Forlad spillet</button></div>`);
   document.getElementById('mpres').onclick = () => { MP.menu = false; overlay.classList.add('hidden'); };
+  document.getElementById('mpadm').onclick = openAdmin;
   document.getElementById('mpquit').onclick = () => { mpLeave(); menu(); };
 }
 
@@ -3772,7 +3774,7 @@ function mpGameOver(d) {
 async function mpGameOverPanel(d) {
   if (!MP) return;
   const host = MP.role === 'host', board = 'mp_' + d.mode, team = d.names.join(' + ').slice(0, 48);
-  const head = `<h1>Holdet er slået ud</h1><p>${esc(team)}<br>Bølge <b>${d.wave}</b> · <b>${d.kills}</b> robotter nedlagt</p>${d.admin ? '<p class="muted">⚙ Der blev brugt admin, så runden kommer ikke på highscore.</p>' : ''}`;
+  const head = `<h1>Holdet er slået ud</h1><p>${esc(team)}<br>Bølge <b>${d.wave}</b> · <b>${d.kills}</b> robotter nedlagt</p>`;
   const btns = `<div class="menu-btns">${host ? '<button id="mplobby">Tilbage til lobbyen</button>' : ''}<button class="sec" id="mpquit">Forlad</button></div>${host ? '' : '<p class="muted">Værten kan starte en ny runde.</p>'}`;
   mpPanel(head + '<p class="muted">Henter highscore …</p>' + btns);
   const wire = () => {
